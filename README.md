@@ -5,123 +5,169 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Player = Players.LocalPlayer
 local Event = ReplicatedStorage.SharedModules.Network.Remotes["Collect Earnings"]
 
--- GUI
-local Gui = Instance.new("ScreenGui", Player.PlayerGui)
-Gui.Name = "CollectHub"
-Gui.ResetOnSpawn = false
+local CollectEnabled = false
+local InfiniteJumpEnabled = false
 
-local Main = Instance.new("Frame", Gui)
-Main.Size = UDim2.new(0, 280, 0, 160)
-Main.Position = UDim2.new(0.5, -140, 0.5, -80)
-Main.BackgroundColor3 = Color3.fromRGB(22,22,28)
+-- GUI
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "ChagasHub"
+Gui.ResetOnSpawn = false
+Gui.Parent = Player:WaitForChild("PlayerGui")
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 300, 0, 190)
+Main.Position = UDim2.new(0.5, -150, 0.5, -95)
+Main.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
 Main.BorderSizePixel = 0
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0,12)
+Main.Parent = Gui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 12)
+Corner.Parent = Main
 
 -- Título
-local Title = Instance.new("TextLabel", Main)
-Title.Size = UDim2.new(1, -40, 0, 35)
-Title.Position = UDim2.new(0,10,0,5)
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -50, 0, 40)
+Title.Position = UDim2.new(0, 15, 0, 5)
 Title.BackgroundTransparency = 1
+Title.Text = "Chagas Hub"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.TextSize = 20
 Title.Font = Enum.Font.GothamBold
-Title.Text = "Collect Earnings"
-Title.TextSize = 18
-Title.TextColor3 = Color3.new(1,1,1)
 Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Main
 
 -- Fechar
-local Close = Instance.new("TextButton", Main)
-Close.Size = UDim2.new(0,28,0,28)
-Close.Position = UDim2.new(1,-34,0,6)
-Close.BackgroundColor3 = Color3.fromRGB(200,60,60)
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -38, 0, 8)
+Close.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 Close.Text = "X"
-Close.Font = Enum.Font.GothamBold
-Close.TextColor3 = Color3.new(1,1,1)
+Close.TextColor3 = Color3.new(1, 1, 1)
 Close.TextSize = 16
+Close.Font = Enum.Font.GothamBold
 Close.BorderSizePixel = 0
-Instance.new("UICorner", Close).CornerRadius = UDim.new(1,0)
+Close.Parent = Main
 
--- Status
-local Status = Instance.new("TextLabel", Main)
-Status.Size = UDim2.new(1,-20,0,22)
-Status.Position = UDim2.new(0,10,0,45)
-Status.BackgroundTransparency = 1
-Status.Font = Enum.Font.Gotham
-Status.Text = "Status: OFF"
-Status.TextSize = 14
-Status.TextColor3 = Color3.fromRGB(255,80,80)
+Instance.new("UICorner", Close).CornerRadius = UDim.new(1, 0)
 
--- Toggle
-local Toggle = Instance.new("TextButton", Main)
-Toggle.Size = UDim2.new(0,220,0,45)
-Toggle.Position = UDim2.new(0.5,-110,0,90)
-Toggle.BackgroundColor3 = Color3.fromRGB(55,55,65)
-Toggle.BorderSizePixel = 0
-Toggle.Font = Enum.Font.GothamBold
-Toggle.Text = "OFF"
-Toggle.TextSize = 17
-Toggle.TextColor3 = Color3.new(1,1,1)
-Instance.new("UICorner", Toggle).CornerRadius = UDim.new(0,10)
+-- Coletar Dinheiro
+local CollectButton = Instance.new("TextButton")
+CollectButton.Size = UDim2.new(1, -30, 0, 45)
+CollectButton.Position = UDim2.new(0, 15, 0, 55)
+CollectButton.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+CollectButton.Text = "Coletar Dinheiro: OFF"
+CollectButton.TextColor3 = Color3.new(1, 1, 1)
+CollectButton.TextSize = 15
+CollectButton.Font = Enum.Font.GothamBold
+CollectButton.BorderSizePixel = 0
+CollectButton.Parent = Main
 
--- Função
-local Enabled = false
+Instance.new("UICorner", CollectButton).CornerRadius = UDim.new(0, 10)
 
-Toggle.MouseButton1Click:Connect(function()
-    Enabled = not Enabled
+-- Infinite Jump
+local JumpButton = Instance.new("TextButton")
+JumpButton.Size = UDim2.new(1, -30, 0, 45)
+JumpButton.Position = UDim2.new(0, 15, 0, 110)
+JumpButton.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+JumpButton.Text = "Infinite Jump: OFF"
+JumpButton.TextColor3 = Color3.new(1, 1, 1)
+JumpButton.TextSize = 15
+JumpButton.Font = Enum.Font.GothamBold
+JumpButton.BorderSizePixel = 0
+JumpButton.Parent = Main
 
-    if Enabled then
-        Toggle.Text = "ON"
-        Toggle.BackgroundColor3 = Color3.fromRGB(45,180,90)
-        Status.Text = "Status: ON"
-        Status.TextColor3 = Color3.fromRGB(80,255,120)
+Instance.new("UICorner", JumpButton).CornerRadius = UDim.new(0, 10)
+
+-- Coletar Dinheiro ON/OFF
+CollectButton.MouseButton1Click:Connect(function()
+    CollectEnabled = not CollectEnabled
+
+    if CollectEnabled then
+        CollectButton.Text = "Coletar Dinheiro: ON"
+        CollectButton.BackgroundColor3 = Color3.fromRGB(45, 180, 90)
 
         task.spawn(function()
-            while Enabled do
-                for i = 1,100 do
-                    if not Enabled then break end
+            while CollectEnabled do
+                for i = 1, 100 do
+                    if not CollectEnabled then
+                        break
+                    end
+
                     Event:FireServer(tostring(i))
                     task.wait(0.1)
                 end
             end
         end)
     else
-        Toggle.Text = "OFF"
-        Toggle.BackgroundColor3 = Color3.fromRGB(55,55,65)
-        Status.Text = "Status: OFF"
-        Status.TextColor3 = Color3.fromRGB(255,80,80)
+        CollectButton.Text = "Coletar Dinheiro: OFF"
+        CollectButton.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
     end
 end)
 
--- Fechar GUI
+-- Infinite Jump ON/OFF
+JumpButton.MouseButton1Click:Connect(function()
+    InfiniteJumpEnabled = not InfiniteJumpEnabled
+
+    if InfiniteJumpEnabled then
+        JumpButton.Text = "Infinite Jump: ON"
+        JumpButton.BackgroundColor3 = Color3.fromRGB(45, 180, 90)
+    else
+        JumpButton.Text = "Infinite Jump: OFF"
+        JumpButton.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+    end
+end)
+
+-- Infinite Jump
+UIS.JumpRequest:Connect(function()
+    if InfiniteJumpEnabled then
+        local Character = Player.Character
+
+        if Character then
+            local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+
+            if Humanoid then
+                Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+            end
+        end
+    end
+end)
+
+-- Fechar
 Close.MouseButton1Click:Connect(function()
-    Enabled = false
+    CollectEnabled = false
+    InfiniteJumpEnabled = false
     Gui:Destroy()
 end)
 
 -- Arrastar
-local dragging, dragStart, startPos
+local Dragging = false
+local DragStart
+local StartPosition
 
-Main.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPos = Main.Position
+Main.InputBegan:Connect(function(Input)
+    if Input.UserInputType == Enum.UserInputType.MouseButton1 then
+        Dragging = true
+        DragStart = Input.Position
+        StartPosition = Main.Position
 
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragging = false
+        Input.Changed:Connect(function()
+            if Input.UserInputState == Enum.UserInputState.End then
+                Dragging = false
             end
         end)
     end
 end)
 
-UIS.InputChanged:Connect(function(input)
-    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-        local delta = input.Position - dragStart
+UIS.InputChanged:Connect(function(Input)
+    if Dragging and Input.UserInputType == Enum.UserInputType.MouseMovement then
+        local Delta = Input.Position - DragStart
+
         Main.Position = UDim2.new(
-            startPos.X.Scale,
-            startPos.X.Offset + delta.X,
-            startPos.Y.Scale,
-            startPos.Y.Offset + delta.Y
+            StartPosition.X.Scale,
+            StartPosition.X.Offset + Delta.X,
+            StartPosition.Y.Scale,
+            StartPosition.Y.Offset + Delta.Y
         )
     end
 end)
